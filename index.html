@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ポケスリ スクショ記録</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:#25312b;background:#f4f8f4}*{box-sizing:border-box}body{margin:0;padding:18px;max-width:760px;margin-inline:auto}.head{padding:18px;border-radius:18px;background:#19c96b;color:white}.head h1{font-size:22px;margin:0 0 5px}.head p{margin:0;font-size:13px;opacity:.95}.panel{background:white;border:1px solid #e1e9e2;border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 3px 12px #193b1710}h2{font-size:17px;margin:0 0 12px}.drop{display:block;border:2px dashed #9bc9a9;border-radius:13px;padding:22px;text-align:center;background:#f7fcf8;cursor:pointer}.drop input{display:none}.drop strong{display:block;color:#16894a}.hint{font-size:12px;color:#69776d;margin-top:8px}.preview{display:flex;gap:8px;overflow:auto;margin-top:10px}.preview img{height:130px;width:auto;border-radius:8px;border:1px solid #ddd}.btn{border:0;border-radius:12px;padding:12px 16px;background:#17c96b;color:white;font-weight:700;font-size:15px;cursor:pointer}.btn:disabled{opacity:.5;cursor:wait}.btn.secondary{background:#eaf4ed;color:#237444}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{font-size:13px;color:#58685d;margin-top:10px;white-space:pre-wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:700;color:#5c6a60}input,select,textarea{width:100%;border:1px solid #cdd9cf;border-radius:10px;padding:11px;font:inherit;background:#fff;color:#25312b}textarea{min-height:90px;resize:vertical}.skills{display:grid;grid-template-columns:1fr 1fr;gap:8px}.skillrow{display:flex;align-items:center;gap:7px}.skillrow input{flex:1;min-width:0}.skillrow button{border:0;background:#fff0ed;color:#b94d3d;border-radius:8px;padding:9px}.record{border:1px solid #e0e9e1;border-radius:12px;padding:12px;margin-top:9px}.recordtop{display:flex;justify-content:space-between;gap:8px;align-items:center}.record strong{font-size:16px}.small{font-size:12px;color:#68766b}.tag{display:inline-block;background:#edf8ef;color:#247344;padding:4px 8px;border-radius:99px;font-size:12px;margin:4px 3px 0 0}.danger{background:#fff0ed;color:#a63d30}.empty{font-size:13px;color:#78857b;text-align:center;padding:15px}.footer{font-size:11px;color:#7b877e;text-align:center;margin:16px 0}
+@media(max-width:480px){body{padding:12px}.grid,.skills{grid-template-columns:1fr}.head h1{font-size:20px}}
+</style></head><body>
+<header class="head"><h1>ポケスリ スクショ記録</h1><p>ポケモン詳細画面を読み取り、名前・サブスキル・せいかくを保存</p></header>
+<section class="panel"><h2>① スクリーンショットを読み込む</h2>
+<label class="drop"><input id="files" type="file" accept="image/*" multiple><strong>画像を選択（複数枚OK）</strong><span class="hint">詳細画面の画像ファイルを選ぶ場合はこちら。</span></label>
+<div id="pasteArea" class="drop" contenteditable="true" role="textbox" aria-label="スクリーンショット貼り付け欄" style="margin-top:10px;min-height:76px;max-height:110px;overflow:hidden;overflow-wrap:anywhere"><strong>ここをタップしてスクショを貼り付け</strong><span class="hint">1枚貼り付けるたびに欄は自動で空になります。続けて2枚目も同じ場所に貼り付けてください。</span></div>
+<div class="preview" id="preview"></div><div class="actions"><button class="btn" id="read">OCRで読み取る</button><button class="btn secondary" id="clearImages">画像をクリア</button></div><div class="status" id="status">画像を選択すると、ここに読み取り状況を表示します。</div>
+</section>
+<section class="panel"><h2>② 読み取り結果を確認・修正</h2>
+<div class="grid"><div class="field"><label for="pokemon">ポケモン名</label><input id="pokemon" placeholder="例：ロコン"></div><div class="field"><label for="nature">せいかく</label><input id="nature" placeholder="例：ずぶとい"></div><div class="field full"><label for="ingredients">食材構成</label><input id="ingredients" placeholder="例：AAA、AAB、ABC"><div class="hint">食材の並びを手動で入力してください。</div></div><div class="field full"><label>サブスキル（最大5個）</label><div class="skills" id="skills"></div><div class="actions"><button class="btn secondary" id="addSkill">＋ サブスキルを追加</button></div></div><div class="field full"><label for="raw">OCR全文（誤認識の確認用）</label><textarea id="raw" placeholder="読み取った文字がここに表示されます"></textarea></div></div>
+<div class="actions"><button class="btn" id="save">この内容を記録</button><button class="btn secondary" id="reset">入力をクリア</button></div>
+</section>
+<section class="panel"><h2>③ 記録一覧</h2><div class="actions"><button class="btn secondary" id="export">CSVを書き出す</button><button class="btn secondary" id="json">JSONを書き出す</button><button class="btn secondary" id="clearRecords">全記録を削除</button></div><div id="records"></div></section>
+<p class="footer">画像のOCR処理はブラウザ内で行います。初回は日本語認識データの読み込みに時間がかかります。記録はこのブラウザ内に保存されます。</p>
+<script>
+const $=id=>document.getElementById(id);let images=[];let records=JSON.parse(localStorage.getItem('pokesleepRecords')||'null')||[{id:1,pokemon:'ロコン',nature:'ずぶとい',skills:['げんき回復ボーナス','スキルレベルアップM','最大所持数アップL','おてつだいスピードM','食材確率アップS'],date:'2026/12/30'}];
+const skillNames=['きのみの数S','おてつだいボーナス','睡眠EXPボーナス','リサーチEXPボーナス','ゆめのかけらボーナス','スキルレベルアップS','スキルレベルアップM','スキル確率アップS','スキル確率アップM','おてつだいスピードS','おてつだいスピードM','おてつだいスピード','最大所持数アップS','最大所持数アップM','最大所持数アップL','食材確率アップS','食材確率アップM','げんき回復ボーナス'];
+const natures=['がんばりや','さみしがり','ゆうかん','いじっぱり','やんちゃ','ずぶとい','すなお','のんき','わんぱく','のうてんき','おくびょう','せっかち','まじめ','ようき','むじゃき','ひかえめ','おっとり','れいせい','てれや','うっかりや','おだやか','おとなしい','なまいき','しんちょう','きまぐれ'];
+function skillInput(value=''){let d=document.createElement('div');d.className='skillrow';let i=document.createElement('input');i.placeholder='サブスキル名';i.value=value;let b=document.createElement('button');b.textContent='削除';b.onclick=()=>d.remove();d.append(i,b);$('skills').append(d)}
+for(let i=0;i<5;i++)skillInput();
+function showImages(message='画像を追加しました。'){$('preview').innerHTML='';images.forEach(f=>{let im=document.createElement('img');im.src=URL.createObjectURL(f);$('preview').append(im)});$('status').textContent=`${images.length}枚の画像を準備しました。${message}`;}
+$('files').onchange=e=>{images=[...images,...e.target.files];showImages();$('files').value='';};
+const pastePrompt='<strong>ここをタップしてスクショを貼り付け</strong><span class="hint">1枚貼り付けるたびに欄は自動で空になります。続けて2枚目も同じ場所に貼り付けてください。</span>';
+function resetPasteTarget(){const a=$('pasteArea');if(a.innerHTML!==pastePrompt)a.innerHTML=pastePrompt;}
+$('pasteArea').addEventListener('paste',e=>{
+  const cd=e.clipboardData;
+  const items=[...(cd?.items||[])];
+  let pasted=items.filter(x=>x.kind==='file' && x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);
+  if(!pasted.length && cd?.files?.length) pasted=[...cd.files].filter(f=>f.type.startsWith('image/'));
+  if(pasted.length){
+    e.preventDefault();
+    images=[...images,...pasted];
+    resetPasteTarget();
+    showImages('貼り付け成功。続けて同じ欄に2枚目を貼り付けられます。');
+  }
+  // If iOS supplies the image as rich HTML instead of a file, let the input/mutation cleanup
+  // clear the temporary pasted preview so the target remains available for the next paste.
+});
+$('pasteArea').addEventListener('input',()=>{resetPasteTarget();});
+const pasteObserver=new MutationObserver(()=>{if($('pasteArea').querySelector('img,video,svg') || $('pasteArea').textContent.trim()!==$('pasteArea').querySelector('.hint')?.textContent?.trim()) resetPasteTarget();});
+pasteObserver.observe($('pasteArea'),{childList:true,subtree:true,characterData:true});
+$('clearImages').onclick=()=>{$('files').value='';images=[];$('preview').innerHTML='';$('status').textContent='画像をクリアしました。'};
+function normalize(s){return s.replace(/[\s　]/g,'').replace(/[・･]/g,'')}
+function extract(text){let t=normalize(text);let found=[];for(const s of skillNames){if(t.includes(normalize(s)))found.push(s)}
+let nature=natures.find(n=>t.includes(normalize(n)))||'';
+let pokemon='';let m=text.match(/Lv\.?\s*\d+\s*[\n\r ]*([^\n\r]+)/i);if(m){pokemon=m[1].replace(/[0-9０-９]/g,'').trim().split(/\s{2,}/)[0]}
+// OCR may join the level and name; search common Pokémon names as a fallback.
+const names=['ロコン','キュウコン','ピカチュウ','ライチュウ','イーブイ','シャワーズ','サンダース','ブースター','エーフィ','ブラッキー','リーフィア','グレイシア','ニンフィア','ヒトカゲ','リザード','リザードン','ゼニガメ','カメール','カメックス','フシギダネ','フシギソウ','フシギバナ','プリン','プクリン','カビゴン','ミニリュウ','ハクリュー','カイリュー','チコリータ','ベイリーフ','メガニウム','ヒノアラシ','マグマラシ','バクフーン','ワニノコ','アリゲイツ','オーダイル','ヌオー','ゲンガー','ミカルゲ','クワガノン','バケッチャ','ジュカイン','ラティオス','ラティアス','バンギラス'];if(!pokemon||pokemon.length>12)pokemon=names.find(n=>t.includes(n))||'';
+return {pokemon,nature,found};}
+$('read').onclick=async()=>{if(!images.length){$('status').textContent='先に画像を選択してください。';return}if(!window.Tesseract){$('status').textContent='OCRライブラリを読み込めません。インターネット接続を確認してください。';return}$('read').disabled=true;$('status').textContent='日本語OCRを準備しています…';try{let worker=await Tesseract.createWorker('jpn',1,{logger:m=>{if(m.status)$('status').textContent=m.status+(m.progress!=null?' '+Math.round(m.progress*100)+'%':'')}});let all='';for(let i=0;i<images.length;i++){ $('status').textContent=`${i+1}/${images.length}枚目を読み取り中…`;let r=await worker.recognize(images[i]);all+='\n'+r.data.text;}await worker.terminate();$('raw').value=all;let x=extract(all);if(x.pokemon)$('pokemon').value=x.pokemon;if(x.nature)$('nature').value=x.nature;$('skills').innerHTML='';for(let i=0;i<5;i++)skillInput(x.found[i]||'');$('status').textContent=`読み取り完了。候補：サブスキル${x.found.length}件、せいかく${x.nature||'未検出'}。必ず内容を確認してください。`;}catch(e){$('status').textContent='読み取りに失敗しました：'+e.message+'\n通信環境を確認して再試行してください。'}finally{$('read').disabled=false}};
+$('addSkill').onclick=()=>{if($('skills').children.length<5)skillInput();};
+$('save').onclick=()=>{let p=$('pokemon').value.trim(),n=$('nature').value.trim(),s=[...$('skills').querySelectorAll('input')].map(x=>x.value.trim()).filter(Boolean);if(!p){alert('ポケモン名を入力してください');return}let item={id:Date.now(),pokemon:p,nature:n,ingredients:$('ingredients').value.trim().toUpperCase(),skills:s,date:new Date().toLocaleDateString('ja-JP')};records.unshift(item);persist();render();$('status').textContent='記録しました。'};
+$('reset').onclick=()=>{$('pokemon').value='';$('nature').value='';$('ingredients').value='';$('raw').value='';$('skills').innerHTML='';for(let i=0;i<5;i++)skillInput();};
+function persist(){localStorage.setItem('pokesleepRecords',JSON.stringify(records))}
+function render(){$('records').innerHTML='';if(!records.length){$('records').innerHTML='<div class="empty">まだ記録がありません。</div>';return}records.forEach(r=>{let d=document.createElement('div');d.className='record';let skills=r.skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('');d.innerHTML=`<div class="recordtop"><strong>${esc(r.pokemon)}</strong><span class="small">${esc(r.date||'')}</span></div><div class="small">せいかく：${esc(r.nature||'未入力')}</div><div class="small">食材構成：${esc(r.ingredients||'未入力')}</div><div>${skills||'<span class="small">サブスキル未入力</span>'}</div><div class="actions"><button class="btn secondary edit">編集</button><button class="btn secondary danger del">削除</button></div>`;d.querySelector('.del').onclick=()=>{records=records.filter(x=>x.id!==r.id);persist();render()};d.querySelector('.edit').onclick=()=>{$('pokemon').value=r.pokemon;$('nature').value=r.nature;$('ingredients').value=r.ingredients||'';$('skills').innerHTML='';for(let i=0;i<Math.max(5,r.skills.length);i++)skillInput(r.skills[i]||'');window.scrollTo({top:0,behavior:'smooth'})};$('records').append(d)})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('export').onclick=()=>{let rows=[['ポケモン名','せいかく','食材構成','サブスキル1','サブスキル2','サブスキル3','サブスキル4','サブスキル5','記録日'],...records.map(r=>[r.pokemon,r.nature,r.ingredients||'',...Array.from({length:5},(_,i)=>r.skills[i]||''),r.date])];download('ポケスリ記録.csv','\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+$('json').onclick=()=>download('ポケスリ記録.json',JSON.stringify(records,null,2),'application/json');$('clearRecords').onclick=()=>{if(confirm('すべての記録を削除します。よろしいですか？')){records=[];persist();render()}};render();
+</script></body></html>
