@@ -4,49 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16c96b">
-<title>ポケスリ テキスト記録 改良版</title>
+<title>ポケスリ 個体記録 v5</title>
 <style>
 :root{--green:#16c96b;--dark:#176b42;--bg:#f2f7f3;--line:#dce8df;--ink:#26332b;--muted:#718078}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.55}
 main{max-width:820px;margin:auto;padding:18px 14px 48px}.hero{background:var(--green);color:white;border-radius:22px;padding:22px 20px;margin:8px 0 18px}.hero h1{font-size:24px;margin:0 0 5px}.hero p{margin:0;font-size:14px}
-.card{background:white;border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #1d55300a}h2{font-size:19px;margin:0 0 14px}.muted,.hint{color:var(--muted);font-size:13px}.field{margin:12px 0}.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}input,textarea{width:100%;border:1.5px solid #ccd9d0;border-radius:12px;padding:12px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:190px;resize:vertical;line-height:1.5}input:focus,textarea:focus{outline:2px solid #9ae8ba;border-color:var(--green)}
-button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;background:var(--green);color:white;cursor:pointer}button.secondary{background:#e9f3ec;color:var(--dark)}button.danger{background:#fff0ef;color:#b43c36}button.small{padding:7px 11px;font-size:13px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.skills{display:grid;gap:8px}.skillrow{display:flex;gap:8px;align-items:center}.skillrow input{flex:1}.result{background:#f7fbf8;border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:12px}.record{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.recordhead{display:flex;justify-content:space-between;gap:10px}.pill{display:inline-block;background:#e8f6ed;color:#176b42;border-radius:99px;padding:3px 9px;font-size:12px;margin:3px 4px 3px 0}.record p{margin:5px 0}.empty{color:var(--muted);padding:12px 0}.status{font-size:13px;margin-top:8px;color:var(--dark);white-space:pre-wrap}
+.card{background:white;border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #1d55300a}h2{font-size:19px;margin:0 0 14px}.muted,.hint{color:var(--muted);font-size:13px}.field{margin:12px 0}.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}input,textarea,select{width:100%;border:1.5px solid #ccd9d0;border-radius:12px;padding:12px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:170px;resize:vertical;line-height:1.5}input:focus,textarea:focus,select:focus{outline:2px solid #9ae8ba;border-color:var(--green)}
+button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;background:var(--green);color:white;cursor:pointer}button.secondary{background:#e9f3ec;color:var(--dark)}button.danger{background:#fff0ef;color:#b43c36}button.small{padding:7px 11px;font-size:13px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.skills{display:grid;gap:8px}.skillrow{display:flex;gap:8px;align-items:center}.skillrow input{flex:1}.result{background:#f7fbf8;border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:12px}.record{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.recordhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pill{display:inline-block;background:#e8f6ed;color:#176b42;border-radius:99px;padding:3px 9px;font-size:12px;margin:3px 4px 3px 0}.record p{margin:5px 0}.empty{color:var(--muted);padding:12px 0}.status{font-size:13px;margin-top:8px;color:var(--dark);white-space:pre-wrap}.statuspill{display:inline-block;border-radius:99px;background:#e8f6ed;color:#176b42;padding:4px 10px;font-size:12px;font-weight:700}.required{color:#b43c36;font-size:12px}.batchitem{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fbfdfb}.batchitem h3{margin:0 0 8px;font-size:16px}.batchitem .grid{gap:8px}.batchitem input,.batchitem select{padding:9px}.batchskills{font-size:12px;color:var(--muted);margin-top:6px}
 @media(max-width:560px){main{padding:12px 10px 36px}.grid{grid-template-columns:1fr}.hero h1{font-size:21px}.card{padding:15px}}
 </style>
 </head>
 <body><main>
-<header class="hero"><h1>ポケスリ テキスト記録</h1><p>スクリーンショットからコピーした文字を貼り付けて、ポケモンの情報を整理・保存します。</p></header>
+<header class="hero"><h1>ポケスリ 個体記録</h1><p>スクリーンショットからコピーした文字を貼り付け、1匹ずつ、または複数匹まとめて記録できます。</p></header>
 <section class="card">
 <h2>① テキストを貼り付ける</h2>
-<div class="field"><label for="sourceText">スクリーンショットからコピーしたテキスト</label><textarea id="sourceText" placeholder="写真アプリでスクリーンショット内の文字を選択・コピーして、ここに貼り付けてください。複数画面分を続けて貼り付けても構いません。"></textarea><div class="hint">画像ではなく、文字列を貼り付けます。読み取りが難しい項目は後から修正できます。</div></div>
-<div class="actions"><button id="parseBtn">テキストを解析</button><button class="secondary" id="clearTextBtn">テキストを消去</button></div><div id="parseStatus" class="status" aria-live="polite"></div>
+<div class="field"><label for="sourceText">スクリーンショットからコピーしたテキスト</label><textarea id="sourceText" placeholder="写真アプリでスクリーンショット内の文字を選択・コピーして、ここに貼り付けてください。複数匹の詳細画面を続けて貼り付けると、自動で個体ごとに分割します。"></textarea><div class="hint">画像ではなく文字列を貼り付けます。読み取りが難しい項目は後から修正できます。</div></div>
+<div class="actions"><button id="parseBtn">テキストを解析</button><button class="secondary" id="clearTextBtn">テキストを消去</button></div><div id="parseStatus" class="status" aria-live="polite"></div><div id="batchResults"></div>
 </section>
 <section class="card">
 <h2>② 解析結果を確認・修正</h2>
 <div class="grid">
-<div class="field"><label for="pokemon">ポケモン名</label><input id="pokemon" placeholder="例：ロコン"></div>
-<div class="field"><label for="level">レベル</label><input id="level" inputmode="numeric" placeholder="例：14"></div>
-<div class="field"><label for="nature">せいかく</label><input id="nature" placeholder="例：ずぶとい"></div>
-<div class="field"><label for="ingredients">食材構成</label><input id="ingredients" placeholder="自動判定または手入力（AAA・AAB・ABC）"><div class="hint">下の食材名を入力すると構成を自動判定します。名前が読み取れない場合はここに直接入力できます。</div></div>
-<div class="field"><label>食材スロット（任意・手入力）</label><div class="grid"><input id="ingredient1" placeholder="Lv.1の食材"><input id="ingredient2" placeholder="Lv.30の食材"><input id="ingredient3" placeholder="Lv.60の食材"></div></div>
-<div class="field"><label>きのみ</label><div class="grid"><input id="berry" placeholder="きのみの種類"><input id="berryCount" inputmode="numeric" placeholder="個数（例：1）"></div></div>
-<div class="field"><label for="mainSkill">メインスキル</label><input id="mainSkill" placeholder="例：げんきオールS"></div><div class="field"><label for="mainSkillLevel">メインスキルレベル</label><input id="mainSkillLevel" inputmode="numeric" placeholder="例：3"></div>
-<div class="field"><label for="helperTime">おてつだい時間</label><input id="helperTime" placeholder="例：1時間37分43秒"></div>
+<div class="field"><label for="pokemon">ポケモン名</label><input id="pokemon" placeholder="例：ユキハミ"></div>
+<div class="field"><label for="nature">せいかく</label><input id="nature" placeholder="例：なまいき"></div>
+<div class="field"><label for="ingredients">食材構成</label><select id="ingredients"><option value="">選択してください</option><option>AAA</option><option>AAB</option><option>AAC</option><option>ABA</option><option>ABB</option><option>ABC</option></select><div class="hint">Lv.1はA固定です。実際の食材構成に合わせて選択してください。</div></div>
+<div class="field"><label for="decision">個体の判定</label><select id="decision"><option value="保留">保留</option><option value="採用">採用</option><option value="ネロリに送った">ネロリに送った</option></select></div>
 <div class="field"><label for="meetDate">出会った日</label><input id="meetDate" placeholder="例：2026年12月30日"></div>
 <div class="field"><label for="field">出会ったフィールド</label><input id="field" placeholder="例：ウノハナ雪原"></div>
 </div>
 <div class="field"><label>サブスキル（最大5個）</label><div class="skills" id="skills"></div><div class="actions"><button class="secondary small" id="addSkill">＋ サブスキルを追加</button></div></div>
 <div class="actions"><button id="saveBtn">この内容を記録</button><button class="secondary" id="resetForm">入力欄をクリア</button></div><div id="formStatus" class="status" aria-live="polite"></div>
 </section>
-<section class="card">
-<h2>③ 記録一覧</h2><div class="actions"><button class="secondary" id="csvBtn">CSVを書き出す</button><button class="secondary" id="jsonBtn">JSONを書き出す</button><button class="danger" id="deleteAll">全記録を削除</button></div><div id="records"></div>
-</section>
+<section class="card"><h2>③ 記録一覧</h2><div class="actions"><button class="secondary" id="csvBtn">CSVを書き出す</button><button class="secondary" id="jsonBtn">JSONを書き出す</button><button class="danger" id="deleteAll">全記録を削除</button></div><div id="records"></div></section>
 <p class="muted">記録データはこのブラウザ内（端末内）に保存されます。別の端末・ブラウザには自動同期されません。大切な記録はJSONでバックアップしてください。</p>
 </main>
 <script>
-const $=id=>document.getElementById(id);
-const KEY='pokesleep_text_records_v1';
-let records=JSON.parse(localStorage.getItem(KEY)||'[]'), editingId=null;
+const $=id=>document.getElementById(id);const KEY='pokesleep_text_records_v1';let records=JSON.parse(localStorage.getItem(KEY)||'[]'),editingId=null;
 const natureList=['さみしがり','いじっぱり','やんちゃ','ゆうかん','ずぶとい','わんぱく','のうてんき','のんき','ひかえめ','おっとり','うっかりや','れいせい','おだやか','おとなしい','しんちょう','なまいき','おくびょう','せっかち','ようき','むじゃき','てれや','がんばりや','すなお','きまぐれ','まじめ'];
 const skillList=['げんき回復ボーナス','スキルレベルアップM','スキルレベルアップS','最大所持数アップL','最大所持数アップM','最大所持数アップS','おてつだいスピードM','おてつだいスピードS','食材確率アップM','食材確率アップS','きのみの数S','おてつだいボーナス','スキル確率アップM','スキル確率アップS','睡眠EXPボーナス','リサーチEXPボーナス','ゆめのかけらボーナス'];
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -54,56 +46,81 @@ function saveStore(){localStorage.setItem(KEY,JSON.stringify(records));render();
 function addSkill(value=''){const box=$('skills');if(box.children.length>=5)return;const row=document.createElement('div');row.className='skillrow';row.innerHTML='<input placeholder="サブスキル名"><button type="button" class="danger small">削除</button>';row.querySelector('input').value=value;row.querySelector('button').onclick=()=>row.remove();box.append(row);}
 for(let i=0;i<5;i++)addSkill();
 function normalize(t){return t.replace(/\r/g,'').replace(/[ \t　]+/g,' ').replace(/[①②③④⑤⑥⑦⑧⑨]/g,' ').replace(/\n{2,}/g,'\n');}
+function extractName(t){
+ let m=t.match(/(?:Lv|LV)\.?\s*\d{1,2}\s*([^\s\n]+)\s*のアメ/i);
+ if(m)return m[1].replace(/のアメ$/,'').replace(/[！!]+$/,'');
+ m=t.match(/(?:Lv|LV)\.?\s*\d{1,2}\s*\n\s*([ァ-ヶー一-龠A-Za-z]+)/i);
+ if(m)return m[1].replace(/のアメ$/,'');
+ m=t.match(/([ァ-ヶー一-龠]{2,12})のアメ/);
+ return m?m[1]:'';
+}
 function parseText(raw){
- const t=normalize(raw), compact=t.replace(/\s/g,'');
- let name='',level='';
- // Match the level/name line, allowing OCR spacing and punctuation variations.
- let m=t.match(/Lv\.?\s*(\d{1,2})\s*([ァ-ヶー一-龠A-Za-z]+)/i);
- if(m){level=m[1];name=m[2];}
- if(!name){m=t.match(/([ァ-ヶー一-龠]{2,12})のアメ/);if(m)name=m[1];}
+ const t=normalize(raw);const name=extractName(t);
  const nature=natureList.find(n=>t.includes(n))||'';
- // Preserve the order in which subskills occur in the pasted source, not the order of our dictionary.
- const skillNames=[...skillList].sort((a,b)=>b.length-a.length);
- const found=[];
- for(const skill of skillNames){let pos=t.indexOf(skill);if(pos>=0)found.push({skill,pos});}
+ const skillNames=[...skillList].sort((a,b)=>b.length-a.length);const found=[];
+ for(const skill of skillNames){const pos=t.indexOf(skill);if(pos>=0)found.push({skill,pos});}
  found.sort((a,b)=>a.pos-b.pos);
  const skills=found.map(x=>x.skill).slice(0,5);
- const mainNames=['おてつだいサポートS','げんきオールS','エナジーチャージM','エナジーチャージS','料理パワーアップS','ゆめのかけらゲットS','食材ゲットS','げんきエールS','料理チャンスS','おてつだいブースト','料理パワーアップM','ゆめのかけらゲットM'];
- let mainSkill=mainNames.find(s=>t.includes(s))||'';
- let mainSkillLevel='';
- if(mainSkill){const tail=t.slice(t.indexOf(mainSkill)+mainSkill.length);const lm=tail.match(/Lv\.?\s*(\d+)/i);if(lm)mainSkillLevel=lm[1];}
- const helper=(t.match(/(\d+時間\d+分\d+秒(?:ごと)?)/)||[])[1]||'';
  const date=(t.match(/20\d{2}年\d{1,2}月\d{1,2}日/)||[])[0]||'';
- // Match the longer EX name first so it is not truncated to the base island name.
- const fields=['ワカクサ本島\\s*EX','ワカクサ本島EX','シアンの砂浜\\s*EX','トープ洞窟\\s*EX','ウノハナ雪原\\s*EX','ラピスラズリ湖畔\\s*EX','ゴールド旧発電所\\s*EX','ワカクサ本島','シアンの砂浜','トープ洞窟','ウノハナ雪原','ラピスラズリ湖畔','ゴールド旧発電所'];
- let field='';for(const f of fields){const re=new RegExp(f);const hit=t.match(re);if(hit){field=hit[0].replace(/\\s\*/g,' ').replace(/\s+/g,' ').trim();break;}}
- const berries=['オレンのみ','ウイのみ','ヒメリのみ','チーゴのみ','キーのみ','ドリのみ','ラムのみ','オボンのみ','フィラのみ','マゴのみ','ヤチェのみ','カゴのみ','ウブのみ','ブリーのみ','クラボのみ','モモンのみ','セシナのみ','あおいろのきのみ'];
- const berry=berries.find(x=>t.includes(x))||'';
- let berryCount='';if(berry){const after=t.slice(t.indexOf(berry),t.indexOf(berry)+30);const bm=after.match(/x\s*(\d+)/i);if(bm)berryCount=bm[1];}
- const ingredientNames=['モーモーミルク','あまいミツ','ピュアなオイル','げきからハーブ','ワカクサコーン','つやつやアボカド','ワカクサ大豆','リラックスカカオ','あんみんトマト','マメミート','ふといながねぎ','とくせんエッグ','あじわいキノコ','おいしいシッポ','ほっこりポテト','ワカクサコーヒー','めざましコーヒー','ずっしりカボチャ'];
- const ingredientHits=[];for(const ing of ingredientNames){const pos=t.indexOf(ing);if(pos>=0)ingredientHits.push({name:ing,pos});}ingredientHits.sort((a,b)=>a.pos-b.pos);
- return {name,level,nature,skills,mainSkill,mainSkillLevel,helper,date,field,berry,berryCount,ingredientHits:ingredientHits.map(x=>x.name)};
+ const fields=['ワカクサ本島\\s*EX','シアンの砂浜\\s*EX','トープ洞窟\\s*EX','ウノハナ雪原\\s*EX','ラピスラズリ湖畔\\s*EX','ゴールド旧発電所\\s*EX','ワカクサ本島','シアンの砂浜','トープ洞窟','ウノハナ雪原','ラピスラズリ湖畔','ゴールド旧発電所'];let field='';
+ for(const f of fields){const hit=t.match(new RegExp(f));if(hit){field=hit[0].replace(/\s+/g,' ').trim();break;}}
+ return{name,nature,skills,date,field};
 }
-function patternFromSlots(){const a=['ingredient1','ingredient2','ingredient3'].map(id=>$(id).value.trim());if(a.some(v=>!v))return '';const unique=[];return a.map(v=>{if(!v)return '';let i=unique.indexOf(v);if(i<0){unique.push(v);i=unique.length-1;}return 'ABC'[i]||'';}).join('');}
-$('parseBtn').onclick=()=>{
- const raw=$('sourceText').value.trim();if(!raw){$('parseStatus').textContent='先にテキストを貼り付けてください。';return;}
- const p=parseText(raw);$('pokemon').value=p.name;$('level').value=p.level;$('nature').value=p.nature;$('mainSkill').value=p.mainSkill;$('mainSkillLevel').value=p.mainSkillLevel;$('helperTime').value=p.helper;$('meetDate').value=p.date;$('field').value=p.field;$('berry').value=p.berry;$('berryCount').value=p.berryCount;
+function splitPokemonTexts(raw){
+ const t=raw.replace(/\r/g,'');
+ // 「Lv.15 ユキハミのアメ」のような育成画面の見出しを個体境界として使う。
+ const re=/(?:^|\n)\s*(?:Lv|LV)\.?\s*\d{1,2}\s*([^\s\n]+)\s*のアメ/gi;
+ const starts=[];let m;
+ while((m=re.exec(t))!==null){
+   let at=m.index;while(at<t.length&&/\s/.test(t[at]))at++;
+   if(!starts.length||at-starts[starts.length-1]>30)starts.push(at);
+ }
+ if(starts.length<=1)return [raw.trim()].filter(Boolean);
+ return starts.map((at,i)=>t.slice(at,starts[i+1]??t.length).trim()).filter(Boolean);
+}
+function fillForm(p){
+ $('pokemon').value=p.name;$('nature').value=p.nature;$('meetDate').value=p.date;$('field').value=p.field;
  $('skills').innerHTML='';p.skills.forEach(addSkill);while($('skills').children.length<5)addSkill();
- if(p.ingredientHits.length===3){['ingredient1','ingredient2','ingredient3'].forEach((id,i)=>$(id).value=p.ingredientHits[i]||'');const pat=patternFromSlots();if(pat)$('ingredients').value=pat;}
- $('parseStatus').textContent=`解析しました。名前：${p.name||'未検出'}／せいかく：${p.nature||'未検出'}／サブスキル：${p.skills.length}件（原文順）。食材名が画像アイコンのみの場合は手入力してください。結果を確認・修正してから記録してください。`;
-};
-$('clearTextBtn').onclick=()=>{$('sourceText').value='';$('parseStatus').textContent='';};
-$('addSkill').onclick=()=>addSkill();
-function getForm(){return {id:editingId||Date.now(),pokemon:$('pokemon').value.trim(),level:$('level').value.trim(),nature:$('nature').value.trim(),ingredients:(patternFromSlots()||$('ingredients').value.trim().toUpperCase()),ingredient1:$('ingredient1').value.trim(),ingredient2:$('ingredient2').value.trim(),ingredient3:$('ingredient3').value.trim(),berry:$('berry').value.trim(),berryCount:$('berryCount').value.trim(),mainSkill:$('mainSkill').value.trim(),mainSkillLevel:$('mainSkillLevel').value.trim(),helperTime:$('helperTime').value.trim(),meetDate:$('meetDate').value.trim(),field:$('field').value.trim(),skills:[...$('skills').querySelectorAll('input')].map(x=>x.value.trim()).filter(Boolean).slice(0,5),updatedAt:new Date().toISOString()};}
-function clearForm(){editingId=null;['pokemon','level','nature','ingredients','ingredient1','ingredient2','ingredient3','berry','berryCount','mainSkill','mainSkillLevel','helperTime','meetDate','field'].forEach(id=>$(id).value='');$('skills').innerHTML='';for(let i=0;i<5;i++)addSkill();$('formStatus').textContent='';}
-$('resetForm').onclick=clearForm;['ingredient1','ingredient2','ingredient3'].forEach(id=>$(id).addEventListener('input',()=>{const p=patternFromSlots();if(p)$('ingredients').value=p;}));
-$('saveBtn').onclick=()=>{const r=getForm();if(!r.pokemon){$('formStatus').textContent='ポケモン名を入力してください。';return;}if(editingId){const i=records.findIndex(x=>x.id===editingId);if(i>=0)records[i]=r;}else records.unshift(r);saveStore();clearForm();$('formStatus').textContent='記録しました。';};
-function render(){const root=$('records');if(!records.length){root.innerHTML='<div class="empty">まだ記録がありません。</div>';return;}root.innerHTML=records.map(r=>`<article class="record"><div class="recordhead"><strong>${esc(r.pokemon)} ${r.level?'Lv.'+esc(r.level):''}</strong><span class="muted">${esc(r.meetDate||'')}</span></div><p>せいかく：${esc(r.nature||'未入力')}　食材構成：${esc(r.ingredients||'未入力')}<br>食材：${esc([r.ingredient1,r.ingredient2,r.ingredient3].filter(Boolean).join('／')||'未入力')}<br>きのみ：${esc(r.berry||'未入力')} ${r.berryCount?'×'+esc(r.berryCount):''}</p><p class="muted">メインスキル：${esc(r.mainSkill||'未入力')} ${r.mainSkillLevel?'Lv.'+esc(r.mainSkillLevel):''}<br>おてつだい時間：${esc(r.helperTime||'未入力')}<br>フィールド：${esc(r.field||'未入力')}</p><div>${(r.skills||[]).map(s=>`<span class="pill">${esc(s)}</span>`).join('')}</div><div class="actions"><button class="secondary small" data-edit="${r.id}">編集</button><button class="danger small" data-del="${r.id}">削除</button></div></article>`).join('');
- root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const r=records.find(x=>x.id==b.dataset.edit);if(!r)return;editingId=r.id;['pokemon','level','nature','ingredients','ingredient1','ingredient2','ingredient3','berry','berryCount','mainSkill','mainSkillLevel','helperTime','meetDate','field'].forEach(k=>$(k).value=r[k]||'');$('skills').innerHTML='';(r.skills||[]).forEach(addSkill);while($('skills').children.length<5)addSkill();$('formStatus').textContent='編集中です。保存すると既存の記録を更新します。';window.scrollTo({top:0,behavior:'smooth'});});
- root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('この記録を削除しますか？')){records=records.filter(x=>x.id!=b.dataset.del);saveStore();}}); }
+}
+function renderBatch(items){
+ const root=$('batchResults');
+ if(items.length<=1){root.innerHTML='';return;}
+ root.innerHTML=`<div class="result"><strong>${items.length}匹を検出しました。</strong><p class="hint">個体ごとに内容を確認・修正してから、まとめて登録できます。食材構成は各個体のプルダウンで選択してください。</p><div id="batchCards"></div><div class="actions"><button id="saveBatchBtn">確認した${items.length}匹をまとめて記録</button><button class="secondary" id="cancelBatchBtn">一括登録をやめる</button></div><div id="batchStatus" class="status"></div></div>`;
+ const cards=$('batchCards');
+ items.forEach((p,i)=>{
+  const el=document.createElement('div');el.className='batchitem';
+  el.innerHTML=`<h3>${i+1}匹目：${esc(p.name||'名前未検出')}</h3><div class="grid">
+   <div class="field"><label>ポケモン名</label><input data-k="pokemon" value="${esc(p.name)}"></div>
+   <div class="field"><label>せいかく</label><input data-k="nature" value="${esc(p.nature)}"></div>
+   <div class="field"><label>食材構成</label><select data-k="ingredients"><option value="">未選択</option>${['AAA','AAB','AAC','ABA','ABB','ABC'].map(x=>`<option ${p.ingredients===x?'selected':''}>${x}</option>`).join('')}</select></div>
+   <div class="field"><label>個体の判定</label><select data-k="decision"><option>保留</option><option>採用</option><option>ネロリに送った</option></select></div>
+   <div class="field"><label>出会った日</label><input data-k="meetDate" value="${esc(p.date)}"></div>
+   <div class="field"><label>出会ったフィールド</label><input data-k="field" value="${esc(p.field)}"></div>
+  </div><div class="batchskills">検出したサブスキル：${esc(p.skills.join('／')||'なし・未検出')}</div>`;
+  cards.append(el);
+ });
+ $('saveBatchBtn').onclick=()=>{
+  const newRecords=[...cards.querySelectorAll('.batchitem')].map(el=>{
+   const val=k=>el.querySelector(`[data-k="${k}"]`).value.trim();
+   const p=items[[...cards.children].indexOf(el)];
+   return{id:Date.now()+Math.random(),pokemon:val('pokemon'),nature:val('nature'),ingredients:val('ingredients'),decision:val('decision'),meetDate:val('meetDate'),field:val('field'),skills:p.skills,updatedAt:new Date().toISOString()};
+  });
+  if(newRecords.some(r=>!r.pokemon)){ $('batchStatus').textContent='ポケモン名が空欄の個体があります。名前を入力してください。';return;}
+  records=[...newRecords,...records];saveStore();$('batchStatus').textContent=`${newRecords.length}匹を記録しました。`;root.innerHTML='';
+  $('sourceText').value='';$('parseStatus').textContent=`${newRecords.length}匹を一括登録しました。`;
+ };
+ $('cancelBatchBtn').onclick=()=>{root.innerHTML='';$('parseStatus').textContent='一括登録をキャンセルしました。';};
+}
+$('parseBtn').onclick=()=>{const raw=$('sourceText').value.trim();if(!raw){$('parseStatus').textContent='先にテキストを貼り付けてください。';return;}const chunks=splitPokemonTexts(raw);const parsed=chunks.map(parseText);if(parsed.length>1){renderBatch(parsed);$('parseStatus').textContent=`${parsed.length}匹分に分割しました。名前や性格などを確認してください。`;return;}const p=parsed[0];$('batchResults').innerHTML='';fillForm(p);$('parseStatus').textContent=`解析しました。名前：${p.name||'未検出'}／せいかく：${p.nature||'未検出'}／サブスキル：${p.skills.length}件。食材構成は確認・選択してください。`;};
+$('clearTextBtn').onclick=()=>{$('sourceText').value='';$('parseStatus').textContent='';$('batchResults').innerHTML='';};$('addSkill').onclick=()=>addSkill();
+function getForm(){return{id:editingId||Date.now(),pokemon:$('pokemon').value.trim(),nature:$('nature').value.trim(),ingredients:$('ingredients').value,decision:$('decision').value,meetDate:$('meetDate').value.trim(),field:$('field').value.trim(),skills:[...$('skills').querySelectorAll('input')].map(x=>x.value.trim()).filter(Boolean).slice(0,5),updatedAt:new Date().toISOString()};}
+function clearForm(){editingId=null;['pokemon','nature','ingredients','meetDate','field'].forEach(id=>$(id).value='');$('decision').value='保留';$('skills').innerHTML='';for(let i=0;i<5;i++)addSkill();$('formStatus').textContent='';}
+$('resetForm').onclick=clearForm;
+$('saveBtn').onclick=()=>{const r=getForm();if(!r.pokemon){$('formStatus').textContent='ポケモン名を入力してください。';return;}if(editingId){const i=records.findIndex(x=>x.id===editingId);if(i>=0)records[i]={...records[i],...r};}else records.unshift(r);saveStore();clearForm();$('formStatus').textContent='記録しました。';};
+function render(){const root=$('records');if(!records.length){root.innerHTML='<div class="empty">まだ記録がありません。</div>';return;}root.innerHTML=records.map(r=>`<article class="record"><div class="recordhead"><strong>${esc(r.pokemon)}</strong><span class="statuspill">${esc(r.decision||'未選択')}</span></div><p>せいかく：${esc(r.nature||'未入力')}　食材構成：${esc(r.ingredients||'未入力')}</p><p class="muted">出会った日：${esc(r.meetDate||'未入力')}<br>フィールド：${esc(r.field||'未入力')}</p><div>${(r.skills||[]).map(s=>`<span class="pill">${esc(s)}</span>`).join('')}</div><div class="actions"><button class="secondary small" data-edit="${r.id}">編集</button><button class="danger small" data-del="${r.id}">削除</button></div></article>`).join('');root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const r=records.find(x=>String(x.id)===b.dataset.edit);if(!r)return;editingId=r.id;['pokemon','nature','ingredients','meetDate','field'].forEach(k=>$(k).value=r[k]||'');$('decision').value=r.decision||'保留';$('skills').innerHTML='';(r.skills||[]).forEach(addSkill);while($('skills').children.length<5)addSkill();$('formStatus').textContent='編集中です。保存すると既存の記録を更新します。';window.scrollTo({top:0,behavior:'smooth'});});root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('この記録を削除しますか？')){records=records.filter(x=>String(x.id)!==b.dataset.del);saveStore();}});}
 $('deleteAll').onclick=()=>{if(confirm('すべての記録を削除します。この操作は取り消せません。')){records=[];saveStore();}};
 function download(name,content,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 $('jsonBtn').onclick=()=>download('pokesleep-records.json',JSON.stringify(records,null,2),'application/json');
-$('csvBtn').onclick=()=>{const cols=['ポケモン名','レベル','せいかく','食材構成','食材1','食材2','食材3','きのみ','きのみ個数','メインスキル','メインスキルレベル','おてつだい時間','出会った日','出会ったフィールド','サブスキル1','サブスキル2','サブスキル3','サブスキル4','サブスキル5'];const rows=records.map(r=>[r.pokemon,r.level,r.nature,r.ingredients,r.ingredient1,r.ingredient2,r.ingredient3,r.berry,r.berryCount,r.mainSkill,r.mainSkillLevel,r.helperTime,r.meetDate,r.field,...Array.from({length:5},(_,i)=>r.skills?.[i]||'')]);const csv=[cols,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('pokesleep-records.csv','\ufeff'+csv,'text/csv;charset=utf-8');};
+$('csvBtn').onclick=()=>{const cols=['ポケモン名','せいかく','食材構成','判定','出会った日','出会ったフィールド','サブスキル1','サブスキル2','サブスキル3','サブスキル4','サブスキル5'];const rows=records.map(r=>[r.pokemon,r.nature,r.ingredients,r.decision,r.meetDate,r.field,...Array.from({length:5},(_,i)=>r.skills?.[i]||'')]);const csv=[cols,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('pokesleep-records.csv','\ufeff'+csv,'text/csv;charset=utf-8');};
 render();
 </script></body></html>
