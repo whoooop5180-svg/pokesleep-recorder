@@ -57,9 +57,15 @@ function buildSkillRows(values=[]){
  });
 }
 buildSkillRows();
-function normalize(t){return t.replace(/\r/g,'').replace(/[ \t　]+/g,' ').replace(/[①②③④⑤⑥⑦⑧⑨]/g,' ').replace(/\n{2,}/g,'\n')}
+function normalize(t){return String(t??'').normalize('NFKC').replace(/\r/g,'').replace(/[ \t　]+/g,' ').replace(/[①②③④⑤⑥⑦⑧⑨]/g,' ').replace(/\n{2,}/g,'\n')}
 function splitBlocks(raw){const lines=raw.split(/\n/);let blocks=[],cur=[];for(const line of lines){if(/(?:^|\s)[O0•]?\s*SP\s*\d{2,}/i.test(line)&&cur.some(x=>x.trim())){blocks.push(cur.join('\n'));cur=[line]}else cur.push(line)}if(cur.some(x=>x.trim()))blocks.push(cur.join('\n'));if(blocks.length<=1)return [raw];return blocks.filter(b=>/SP\s*\d{2,}/i.test(b)||/Lv\.?\s*\d+\s*[ァ-ヶ一-龠]/.test(b))}
-function parseOne(raw){const t=normalize(raw).replace(/ポーナス/g,'ボーナス').replace(/催率/g,'確率');let m=t.match(/Lv\.?\s*(\d{1,2})\s*([ァ-ヶー一-龠A-Za-z]+)/i),name=m?m[2]:'';if(!name){m=t.match(/([ァ-ヶー一-龠]{2,12})のアメ/);if(m)name=m[1]}const nature=natureList.find(n=>t.includes(n))||'';const names=[...skillList].sort((a,b)=>b.length-a.length);let found=[];for(const s of names){const p=t.indexOf(s);if(p>=0)found.push({s,p})}found.sort((a,b)=>a.p-b.p);const skills=found.map(x=>x.s).slice(0,5);const date=(t.match(/20\d{2}年\d{1,2}月\d{1,2}日/)||[])[0]||'';const fields=['ワカクサ本島\s*EX','シアンの砂浜\s*EX','トープ洞窟\s*EX','ウノハナ雪原\s*EX','ラピスラズリ湖畔\s*EX','ゴールド旧発電所\s*EX','ワカクサ本島','シアンの砂浜','トープ洞窟','ウノハナ雪原','ラピスラズリ湖畔','ゴールド旧発電所'];let field='';for(const f of fields){const hit=t.match(new RegExp(f));if(hit){field=hit[0].replace(/\s+/g,' ').trim();break}}return {pokemon:name,nature,skills,date,field,raw:t}}
+function correctOcrText(raw){
+ let t=normalize(raw);
+ const fixes=[[/ポーナス/g,'ボーナス'],[/催率/g,'確率'],[/食材確立/g,'食材確率'],[/スキル確立/g,'スキル確率'],[/おてつだいスピ一ド/g,'おてつだいスピード'],[/きのみの数Ｓ/g,'きのみの数S'],[/最大所持数Ｓ/g,'最大所持数S'],[/最大所持数Ｍ/g,'最大所持数M'],[/最大所持数Ｌ/g,'最大所持数L']];
+ for(const [pattern,replacement] of fixes)t=t.replace(pattern,replacement);
+ return t;
+}
+function parseOne(raw){const t=correctOcrText(raw);let m=t.match(/Lv\.?\s*(\d{1,2})\s*([ァ-ヶー一-龠A-Za-z]+)/i),name=m?m[2]:'';if(!name){m=t.match(/([ァ-ヶー一-龠]{2,12})のアメ/);if(m)name=m[1]}const nature=natureList.find(n=>t.includes(n))||'';const names=[...skillList].sort((a,b)=>b.length-a.length);let found=[];for(const s of names){const p=t.indexOf(s);if(p>=0)found.push({s,p})}found.sort((a,b)=>a.p-b.p);const skills=found.map(x=>x.s).slice(0,5);const date=(t.match(/20\d{2}年\d{1,2}月\d{1,2}日/)||[])[0]||'';const fields=['ワカクサ本島\s*EX','シアンの砂浜\s*EX','トープ洞窟\s*EX','ウノハナ雪原\s*EX','ラピスラズリ湖畔\s*EX','ゴールド旧発電所\s*EX','ワカクサ本島','シアンの砂浜','トープ洞窟','ウノハナ雪原','ラピスラズリ湖畔','ゴールド旧発電所'];let field='';for(const f of fields){const hit=t.match(new RegExp(f));if(hit){field=hit[0].replace(/\s+/g,' ').trim();break}}return {pokemon:name,nature,skills,date,field,raw:t}}
 function fillForm(p){$('pokemon').value=p.pokemon||'';$('nature').value=p.nature||'';$('ingredients').value=p.ingredients||'';$('judgement').value=p.judgement||'保留';$('meetDate').value=p.meetDate||p.date||'';$('field').value=p.field||'';buildSkillRows(p.skills||[])}
 function showEditor(){ $('editCard').classList.remove('hidden'); }
 function hideEditor(){ $('editCard').classList.add('hidden'); }
@@ -76,7 +82,7 @@ $('parseBtn').onclick=()=>{
  if(!parsed.length){$('parseStatus').textContent='ポケモン名を検出できませんでした。テキストの貼り付け内容を確認してください。';return;}
  $('batch').innerHTML='';
  if(parsed.length===1){
-  fillForm({...parsed[0],meetDate:parsed[0].date,skills:[]});
+  fillForm({...parsed[0],meetDate:parsed[0].date});
   showEditor();
   $('parseStatus').textContent=`1匹を解析しました。サブスキル候補${parsed[0].skills.length}件。解放順は確認してください。`;
   $('editCard').scrollIntoView({behavior:'smooth'});
@@ -94,11 +100,11 @@ $('parseBtn').onclick=()=>{
    <div class="field"><label>出会った日</label><input data-f="meetDate" value="${esc(p.date)}"></div>
    <div class="field"><label>出会ったフィールド</label><input data-f="field" value="${esc(p.field)}"></div>
   </div>
-  <div class="field"><label>サブスキル（解放順：Lv10 → Lv25 → Lv50 → Lv70 → Lv80）</label><div class="skillgrid">${lvSlots.map((lv,j)=>`<div class="skillrow"><div class="lv">Lv${lv}</div><select data-skill="${j}" class="${skillClass(p.skills[j]||'')}"><option value="">未検出・未選択</option>${Object.entries(skillGroups).map(([g,items])=>`<optgroup label="${g==='gold'?'金スキル':g==='blue'?'青スキル':'白スキル'}">${items.map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select></div>`).join('')}</div>
+  <div class="field"><label>サブスキル（解放順：Lv10 → Lv25 → Lv50 → Lv70 → Lv80）</label><div class="skillgrid">${lvSlots.map((lv,j)=>`<div class="skillrow"><div class="lv">Lv${lv}</div><select data-skill="${j}" class="${skillClass(p.skills[j]||'')}"><option value="" ${!p.skills[j]?'selected':''}>未検出・未選択</option>${Object.entries(skillGroups).map(([g,items])=>`<optgroup label="${g==='gold'?'金スキル':g==='blue'?'青スキル':'白スキル'}">${items.map(x=>`<option value="${esc(x)}" ${x===p.skills[j]?'selected':''}>${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select></div>`).join('')}</div>
   <div class="warning">OCRの文字列順はゲーム内の解放順とは限りません。Lvごとの配置を確認してください。</div>
   <div class="actions"><button data-save-batch="${i}">この個体を記録</button></div><div class="status" data-batch-status></div>
  </div>`).join('');
- $('batch').querySelectorAll('[data-skill]').forEach(sel=>sel.onchange=()=>sel.className=skillClass(sel.value));
+ $('batch').querySelectorAll('[data-skill]').forEach(sel=>{sel.className=skillClass(sel.value);sel.onchange=()=>sel.className=skillClass(sel.value)});
  $('batch').querySelectorAll('[data-save-batch]').forEach(btn=>btn.onclick=()=>{
   const card=btn.closest('[data-batch-card]'),get=f=>card.querySelector(`[data-f="${f}"]`).value;
   const pokemon=get('pokemon').trim();if(!pokemon){card.querySelector('[data-batch-status]').textContent='ポケモン名を入力してください。';return;}
