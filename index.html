@@ -27,15 +27,19 @@
 </main><script>
 const $=id=>document.getElementById(id),KEY='pokesleep_text_records_v1';let records=[];try{records=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){records=[]}let editingId=null;
 const natureList=['さみしがり','いじっぱり','やんちゃ','ゆうかん','ずぶとい','わんぱく','のうてんき','のんき','ひかえめ','おっとり','うっかりや','れいせい','おだやか','おとなしい','しんちょう','なまいき','おくびょう','せっかち','ようき','むじゃき','てれや','がんばりや','すなお','きまぐれ','まじめ'];
-const skillList=['げんき回復ボーナス','スキルレベルアップM','スキルレベルアップS','最大所持数アップL','最大所持数アップM','最大所持数アップS','おてつだいスピードM','おてつだいスピードS','食材確率アップM','食材確率アップS','きのみの数S','おてつだいボーナス','スキル確率アップM','スキル確率アップS','睡眠EXPボーナス','リサーチEXPボーナス','ゆめのかけらボーナス'];
-const lvSlots=[10,25,50,70,80];const gold=['きのみの数S','おてつだいボーナス','スキル確率アップM','スキル確率アップS','睡眠EXPボーナス','リサーチEXPボーナス','ゆめのかけらボーナス'];const blue=['げんき回復ボーナス','スキルレベルアップM','おてつだいスピードM','食材確率アップM','スキル確率アップM'];
+const gold=['きのみの数S','おてつだいボーナス','睡眠EXPボーナス','リサーチEXPボーナス','ゆめのかけらボーナス'];
+const blue=['げんき回復ボーナス','スキルレベルアップM','おてつだいスピードM','食材確率アップM','スキル確率アップM'];
+const white=['スキルレベルアップS','最大所持数アップL','最大所持数アップM','最大所持数アップS','おてつだいスピードS','食材確率アップS','スキル確率アップS'];
+// プルダウンは色ごとにまとめ、スキレベMとSは色の境界で隣接させる。
+const skillList=[...gold,...blue,...white];
+const lvSlots=[10,25,50,70,80];
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
 function setTab(which){const add=which==='add';$('addPane').classList.toggle('hidden',!add);$('listPane').classList.toggle('hidden',add);$('tabAdd').classList.toggle('active',add);$('tabList').classList.toggle('active',!add);window.scrollTo({top:0,behavior:'smooth'});}
 $('tabAdd').onclick=()=>setTab('add');$('tabList').onclick=()=>{render();setTab('list')};
 natureList.forEach(n=>$('nature').add(new Option(n,n)));
 function skillClass(s){return !s?'':gold.includes(s)?'gold':blue.includes(s)?'blue':'white'}
-function buildSkillRows(values=[]){$('skills').innerHTML='';lvSlots.forEach((lv,i)=>{const row=document.createElement('div');row.className='skillrow';const label=document.createElement('div');label.className='lv';label.textContent='Lv'+lv;const sel=document.createElement('select');sel.dataset.level=lv;sel.innerHTML='<option value="">未検出・未選択</option>'+skillList.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');sel.value=values[i]||'';sel.className=skillClass(sel.value);sel.onchange=()=>sel.className=skillClass(sel.value);row.append(label,sel);$('skills').append(row)})}
+function buildSkillRows(values=[]){$('skills').innerHTML='';lvSlots.forEach((lv,i)=>{const row=document.createElement('div');row.className='skillrow';const label=document.createElement('div');label.className='lv';label.textContent='Lv'+lv;const sel=document.createElement('select');sel.dataset.level=lv;sel.innerHTML='<option value="">未検出・未選択</option><optgroup label="金スキル">'+gold.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')+'</optgroup><optgroup label="青スキル">'+blue.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')+'</optgroup><optgroup label="白スキル">'+white.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')+'</optgroup>';sel.value=values[i]||'';sel.className=skillClass(sel.value);sel.onchange=()=>sel.className=skillClass(sel.value);row.append(label,sel);$('skills').append(row)})}
 buildSkillRows();
 function normalize(t){return t.replace(/\r/g,'').replace(/[ \t　]+/g,' ').replace(/[①②③④⑤⑥⑦⑧⑨]/g,' ').replace(/\n{2,}/g,'\n')}
 function splitBlocks(raw){const lines=raw.split(/\n/);let blocks=[],cur=[];for(const line of lines){if(/(?:^|\s)[O0•]?\s*SP\s*\d{2,}/i.test(line)&&cur.some(x=>x.trim())){blocks.push(cur.join('\n'));cur=[line]}else cur.push(line)}if(cur.some(x=>x.trim()))blocks.push(cur.join('\n'));if(blocks.length<=1)return [raw];return blocks.filter(b=>/SP\s*\d{2,}/i.test(b)||/Lv\.?\s*\d+\s*[ァ-ヶ一-龠]/.test(b))}
