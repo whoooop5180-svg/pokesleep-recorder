@@ -65,7 +65,29 @@ function correctOcrText(raw){
  for(const [pattern,replacement] of fixes)t=t.replace(pattern,replacement);
  return t;
 }
-function parseOne(raw){const t=correctOcrText(raw);let m=t.match(/Lv\.?\s*(\d{1,2})\s*([ァ-ヶー一-龠A-Za-z]+)/i),name=m?m[2]:'';if(!name){m=t.match(/([ァ-ヶー一-龠]{2,12})のアメ/);if(m)name=m[1]}const nature=natureList.find(n=>t.includes(n))||'';const names=[...skillList].sort((a,b)=>b.length-a.length);let found=[];for(const s of names){const p=t.indexOf(s);if(p>=0)found.push({s,p})}found.sort((a,b)=>a.p-b.p);const skills=found.map(x=>x.s).slice(0,5);const date=(t.match(/20\d{2}年\d{1,2}月\d{1,2}日/)||[])[0]||'';const fields=['ワカクサ本島\s*EX','シアンの砂浜\s*EX','トープ洞窟\s*EX','ウノハナ雪原\s*EX','ラピスラズリ湖畔\s*EX','ゴールド旧発電所\s*EX','ワカクサ本島','シアンの砂浜','トープ洞窟','ウノハナ雪原','ラピスラズリ湖畔','ゴールド旧発電所'];let field='';for(const f of fields){const hit=t.match(new RegExp(f));if(hit){field=hit[0].replace(/\s+/g,' ').trim();break}}return {pokemon:name,nature,skills,date,field,raw:t}}
+function extractOrderedSkills(t){
+ // OCRは「解放Lvの列」と「スキル名の列」を別々に出力することがある。
+ // その場合も、OCRテキスト内での各列の出現順を対応させて解放Lv順へ戻す。
+ const names=[...skillList].sort((a,b)=>b.length-a.length);
+ const skillRegex=new RegExp(names.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+ const found=[...t.matchAll(skillRegex)].map(m=>({name:m[0],pos:m.index}));
+ const levelMatches=[...t.matchAll(/Lv\.?\s*(\d{1,2})/gi)].map(m=>({level:Number(m[1]),pos:m.index}));
+ if(found.length!==5) return found.slice(0,5).map(x=>x.name);
+ let levels=levelMatches.map(x=>x.level);
+ // Lv.1はメインスキルLv表示だが、OCR上では最初のサブスキル枠と同じ位置順で出る。
+ // この画面の先頭スロット（Lv10）に対応させる。
+ if(levels.length===5 && levels[0]===1) levels[0]=10;
+ // Lv.1がOCRに含まれず、残り4つの解放Lvだけ抽出された場合は先頭をLv10とする。
+ else if(levels.length===4 && !levels.includes(10)) levels=[10,...levels];
+ // 5個のスキルと5個のレベルが揃わない場合、誤った順番を断定しない。
+ if(levels.length!==5 || levels.some(x=>![10,25,50,70,80].includes(x)) || new Set(levels).size!==5){
+  return found.map(x=>x.name);
+ }
+ const byLevel=new Map();
+ found.forEach((x,i)=>byLevel.set(levels[i],x.name));
+ return [10,25,50,70,80].map(lv=>byLevel.get(lv)||'');
+}
+function parseOne(raw){const t=correctOcrText(raw);let m=t.match(/Lv\.?\s*(\d{1,2})\s*([ァ-ヶー一-龠A-Za-z]+)/i),name=m?m[2]:'';if(!name){m=t.match(/([ァ-ヶー一-龠]{2,12})のアメ/);if(m)name=m[1]}const nature=natureList.find(n=>t.includes(n))||'';const skills=extractOrderedSkills(t);const date=(t.match(/20\d{2}年\d{1,2}月\d{1,2}日/)||[])[0]||'';const fields=['ワカクサ本島\\s*EX','シアンの砂浜\\s*EX','トープ洞窟\\s*EX','ウノハナ雪原\\s*EX','ラピスラズリ湖畔\\s*EX','ゴールド旧発電所\\s*EX','ワカクサ本島','シアンの砂浜','トープ洞窟','ウノハナ雪原','ラピスラズリ湖畔','ゴールド旧発電所'];let field='';for(const f of fields){const hit=t.match(new RegExp(f));if(hit){field=hit[0].replace(/\\s+/g,' ').trim();break}}return {pokemon:name,nature,skills,date,field,raw:t}}
 function fillForm(p){$('pokemon').value=p.pokemon||'';$('nature').value=p.nature||'';$('ingredients').value=p.ingredients||'';$('judgement').value=p.judgement||'保留';$('meetDate').value=p.meetDate||p.date||'';$('field').value=p.field||'';buildSkillRows(p.skills||[])}
 function showEditor(){ $('editCard').classList.remove('hidden'); }
 function hideEditor(){ $('editCard').classList.add('hidden'); }
