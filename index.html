@@ -66,20 +66,26 @@ function correctOcrText(raw){
  return t;
 }
 function extractOrderedSkills(t){
- // OCRは「解放Lvの列」と「スキル名の列」を別々に出力することがある。
- // その場合も、OCRテキスト内での各列の出現順を対応させて解放Lv順へ戻す。
+ // OCRではポケモンのレベル、メインスキルLv.1、サブスキル解放Lvが混在する。
+ // ポケモン名の直後にあるLv.XXはポケモンLvなので除外する。
  const names=[...skillList].sort((a,b)=>b.length-a.length);
  const skillRegex=new RegExp(names.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
  const found=[...t.matchAll(skillRegex)].map(m=>({name:m[0],pos:m.index}));
- const levelMatches=[...t.matchAll(/Lv\.?\s*(\d{1,2})/gi)].map(m=>({level:Number(m[1]),pos:m.index}));
  if(found.length!==5) return found.slice(0,5).map(x=>x.name);
- let levels=levelMatches.map(x=>x.level);
- // Lv.1はメインスキルLv表示だが、OCR上では最初のサブスキル枠と同じ位置順で出る。
- // この画面の先頭スロット（Lv10）に対応させる。
+
+ const allLevels=[...t.matchAll(/Lv\.?\s*(\d{1,2})/gi)].map(m=>({level:Number(m[1]),pos:m.index,length:m[0].length}));
+ // 「Lv.15 ポッチャマ」のようにポケモン名の直前にあるLvは個体レベル。
+ // この画面では最初のLv表記がポケモン自身のレベル（例：Lv.15 ポッチャマ）。
+ // その後に出るLv.1はメインスキル表示なので、サブスキル枠の先頭に対応させる。
+ const levelTokens=allLevels.slice();
+ if(levelTokens.length && levelTokens[0].level>1) levelTokens.shift();
+ let levels=levelTokens.map(x=>x.level);
+ // Lv.1はメインスキルのレベル表示であり、画面上ではLv.10のサブスキル枠位置を示す。
  if(levels.length===5 && levels[0]===1) levels[0]=10;
- // Lv.1がOCRに含まれず、残り4つの解放Lvだけ抽出された場合は先頭をLv10とする。
+ // Lv.1を含む4つの解放表示のみが抽出された場合も先頭スロットをLv.10として扱う。
+ else if(levels.length===4 && levels[0]===1) levels[0]=10;
  else if(levels.length===4 && !levels.includes(10)) levels=[10,...levels];
- // 5個のスキルと5個のレベルが揃わない場合、誤った順番を断定しない。
+
  if(levels.length!==5 || levels.some(x=>![10,25,50,70,80].includes(x)) || new Set(levels).size!==5){
   return found.map(x=>x.name);
  }
