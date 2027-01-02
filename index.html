@@ -44,7 +44,23 @@ function buildSkillRows(values=[]){$('skills').innerHTML='';lvSlots.forEach((lv,
 buildSkillRows();
 function normalize(t){return t.replace(/\r/g,'').replace(/[ \t　]+/g,' ').replace(/[①②③④⑤⑥⑦⑧⑨]/g,' ').replace(/\n{2,}/g,'\n')}
 function splitBlocks(raw){const lines=raw.split(/\n/);let blocks=[],cur=[];for(const line of lines){if(/(?:^|\s)[O0•]?\s*SP\s*\d{2,}/i.test(line)&&cur.some(x=>x.trim())){blocks.push(cur.join('\n'));cur=[line]}else cur.push(line)}if(cur.some(x=>x.trim()))blocks.push(cur.join('\n'));if(blocks.length<=1)return [raw];return blocks.filter(b=>/SP\s*\d{2,}/i.test(b)||/Lv\.?\s*\d+\s*[ァ-ヶ一-龠]/.test(b))}
-function parseOne(raw){const t=normalize(raw);let m=t.match(/Lv\.?\s*(\d{1,2})\s*([ァ-ヶー一-龠A-Za-z]+)/i),name=m?m[2]:'';if(!name){m=t.match(/([ァ-ヶー一-龠]{2,12})のアメ/);if(m)name=m[1]}const nature=natureList.find(n=>t.includes(n))||'';const names=[...skillList].sort((a,b)=>b.length-a.length);let found=[];for(const s of names){const p=t.indexOf(s);if(p>=0)found.push({s,p})}found.sort((a,b)=>a.p-b.p);const skills=found.map(x=>x.s).slice(0,5);const date=(t.match(/20\d{2}年\d{1,2}月\d{1,2}日/)||[])[0]||'';const fields=['ワカクサ本島\s*EX','シアンの砂浜\s*EX','トープ洞窟\s*EX','ウノハナ雪原\s*EX','ラピスラズリ湖畔\s*EX','ゴールド旧発電所\s*EX','ワカクサ本島','シアンの砂浜','トープ洞窟','ウノハナ雪原','ラピスラズリ湖畔','ゴールド旧発電所'];let field='';for(const f of fields){const hit=t.match(new RegExp(f));if(hit){field=hit[0].replace(/\s+/g,' ').trim();break}}return {pokemon:name,nature,skills,date,field,raw:t}}
+function extractSkillsByUnlockLevel(t){
+  // Text copied from the single detail screen may list level labels and skill names
+  // in separate visual groups. Pair each level marker with the next skill name,
+  // then sort by the actual unlock level instead of trusting OCR text order.
+  const aliases=[['ゆめのかけらボーナス',/ゆめのかけらボ[ー一]?ナス/g],['スキル確率アップM',/スキル(?:確|催)率アップM/g]];
+  let text=t;for(const [canonical,re] of aliases)text=text.replace(re,canonical);
+  const tokens=[];const re=/Lv\.?\s*(10|25|50|70|80)\b|げんき回復ボーナス|スキルレベルアップ[MS]|最大所持数アップ[ SML]|おてつだいスピード[SM]|食材確率アップ[SM]|スキル確率アップ[SM]|きのみの数S|おてつだいボーナス|睡眠EXPボーナス|リサーチEXPボーナス|ゆめのかけらボーナス/g;
+  for(const m of text.matchAll(re)){const value=m[0].startsWith('Lv')?Number(m[1]):m[0].replace(/\s+/g,'');tokens.push({value,pos:m.index,isLevel:m[0].startsWith('Lv')});}
+  const pairs=[];let pending=[];let firstSkill=true;
+  for(const token of tokens){if(token.isLevel){pending.push(token.value);continue;}let level;if(firstSkill&&pending.length===0){level=10;firstSkill=false;}else if(pending.length){level=pending.shift();firstSkill=false;}else{level=null;firstSkill=false;}pairs.push({level,skill:token.value,pos:token.pos});}
+  // If copied text has a level label after its skill, use nearest preceding level
+  // association above; unresolved slots remain blank rather than being guessed.
+  const ordered=pairs.filter(x=>x.level!==null).sort((a,b)=>a.level-b.level);
+  const result=Array(5).fill('');for(const x of ordered){const i=lvSlots.indexOf(x.level);if(i>=0)result[i]=x.skill;}
+  return result;
+}
+function parseOne(raw){const t=normalize(raw);let m=t.match(/Lv\.?\s*(\d{1,2})\s*([ァ-ヶー一-龠A-Za-z]+)/i),name=m?m[2]:'';if(!name){m=t.match(/([ァ-ヶー一-龠]{2,12})のアメ/);if(m)name=m[1]}const nature=natureList.find(n=>t.includes(n))||'';const skills=extractSkillsByUnlockLevel(t);const date=(t.match(/20\d{2}年\d{1,2}月\d{1,2}日/)||[])[0]||'';const fields=['ワカクサ本島\s*EX','シアンの砂浜\s*EX','トープ洞窟\s*EX','ウノハナ雪原\s*EX','ラピスラズリ湖畔\s*EX','ゴールド旧発電所\s*EX','ワカクサ本島','シアンの砂浜','トープ洞窟','ウノハナ雪原','ラピスラズリ湖畔','ゴールド旧発電所'];let field='';for(const f of fields){const hit=t.match(new RegExp(f));if(hit){field=hit[0].replace(/\s+/g,' ').trim();break}}return {pokemon:name,nature,skills,date,field,raw:t}}
 function showEditCard(){ $('editCard').classList.remove('hidden'); }
 function hideEditCard(){ $('editCard').classList.add('hidden'); }
 function fillForm(p){showEditCard();$('pokemon').value=p.pokemon||'';$('nature').value=p.nature||'';$('ingredients').value=p.ingredients||'';$('judgement').value=p.judgement||'保留';$('meetDate').value=p.meetDate||p.date||'';$('field').value=p.field||'';buildSkillRows(p.skills||[])}
