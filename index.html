@@ -27,19 +27,15 @@
 </main><script>
 const $=id=>document.getElementById(id),KEY='pokesleep_text_records_v1';let records=[];try{records=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){records=[]}let editingId=null;
 const natureList=['さみしがり','いじっぱり','やんちゃ','ゆうかん','ずぶとい','わんぱく','のうてんき','のんき','ひかえめ','おっとり','うっかりや','れいせい','おだやか','おとなしい','しんちょう','なまいき','おくびょう','せっかち','ようき','むじゃき','てれや','がんばりや','すなお','きまぐれ','まじめ'];
-const gold=['きのみの数S','おてつだいボーナス','睡眠EXPボーナス','リサーチEXPボーナス','ゆめのかけらボーナス'];
-const blue=['げんき回復ボーナス','スキルレベルアップM','おてつだいスピードM','食材確率アップM','スキル確率アップM'];
-const white=['スキルレベルアップS','最大所持数アップL','最大所持数アップM','最大所持数アップS','おてつだいスピードS','食材確率アップS','スキル確率アップS'];
-// プルダウンは色ごとにまとめ、スキレベMとSは色の境界で隣接させる。
-const skillList=[...gold,...blue,...white];
-const lvSlots=[10,25,50,70,80];
+const skillList=['げんき回復ボーナス','スキルレベルアップM','スキルレベルアップS','最大所持数アップL','最大所持数アップM','最大所持数アップS','おてつだいスピードM','おてつだいスピードS','食材確率アップM','食材確率アップS','きのみの数S','おてつだいボーナス','スキル確率アップM','スキル確率アップS','睡眠EXPボーナス','リサーチEXPボーナス','ゆめのかけらボーナス'];
+const lvSlots=[10,25,50,70,80];const gold=['きのみの数S','おてつだいボーナス','スキル確率アップM','スキル確率アップS','睡眠EXPボーナス','リサーチEXPボーナス','ゆめのかけらボーナス'];const blue=['げんき回復ボーナス','スキルレベルアップM','おてつだいスピードM','食材確率アップM','スキル確率アップM'];
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
 function setTab(which){const add=which==='add';$('addPane').classList.toggle('hidden',!add);$('listPane').classList.toggle('hidden',add);$('tabAdd').classList.toggle('active',add);$('tabList').classList.toggle('active',!add);window.scrollTo({top:0,behavior:'smooth'});}
 $('tabAdd').onclick=()=>setTab('add');$('tabList').onclick=()=>{render();setTab('list')};
 natureList.forEach(n=>$('nature').add(new Option(n,n)));
 function skillClass(s){return !s?'':gold.includes(s)?'gold':blue.includes(s)?'blue':'white'}
-function buildSkillRows(values=[]){$('skills').innerHTML='';lvSlots.forEach((lv,i)=>{const row=document.createElement('div');row.className='skillrow';const label=document.createElement('div');label.className='lv';label.textContent='Lv'+lv;const sel=document.createElement('select');sel.dataset.level=lv;sel.innerHTML='<option value="">未検出・未選択</option><optgroup label="金スキル">'+gold.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')+'</optgroup><optgroup label="青スキル">'+blue.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')+'</optgroup><optgroup label="白スキル">'+white.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')+'</optgroup>';sel.value=values[i]||'';sel.className=skillClass(sel.value);sel.onchange=()=>sel.className=skillClass(sel.value);row.append(label,sel);$('skills').append(row)})}
+function buildSkillRows(values=[]){$('skills').innerHTML='';lvSlots.forEach((lv,i)=>{const row=document.createElement('div');row.className='skillrow';const label=document.createElement('div');label.className='lv';label.textContent='Lv'+lv;const sel=document.createElement('select');sel.dataset.level=lv;sel.innerHTML='<option value="">未検出・未選択</option>'+skillList.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');sel.value=values[i]||'';sel.className=skillClass(sel.value);sel.onchange=()=>sel.className=skillClass(sel.value);row.append(label,sel);$('skills').append(row)})}
 buildSkillRows();
 function normalize(t){return t.replace(/\r/g,'').replace(/[ \t　]+/g,' ').replace(/[①②③④⑤⑥⑦⑧⑨]/g,' ').replace(/\n{2,}/g,'\n')}
 function splitBlocks(raw){const lines=raw.split(/\n/);let blocks=[],cur=[];for(const line of lines){if(/(?:^|\s)[O0•]?\s*SP\s*\d{2,}/i.test(line)&&cur.some(x=>x.trim())){blocks.push(cur.join('\n'));cur=[line]}else cur.push(line)}if(cur.some(x=>x.trim()))blocks.push(cur.join('\n'));if(blocks.length<=1)return [raw];return blocks.filter(b=>/SP\s*\d{2,}/i.test(b)||/Lv\.?\s*\d+\s*[ァ-ヶ一-龠]/.test(b))}
@@ -53,7 +49,7 @@ function clearForm(){editingId=null;['pokemon','nature','ingredients','meetDate'
 $('resetForm').onclick=clearForm;
 $('saveBtn').onclick=()=>{const r=getForm();if(!r.pokemon){$('formStatus').textContent='ポケモン名を入力してください。';return}if(editingId){const i=records.findIndex(x=>String(x.id)===String(editingId));if(i>=0)records[i]={...records[i],...r}}else records.unshift(r);persist();clearForm();$('formStatus').textContent='記録しました。記録一覧で確認できます。'};
 function normalizeSearch(v){return String(v??'').normalize('NFKC').toLocaleLowerCase('ja').replace(/[\s　]+/g,' ').trim()}
-function render(){const root=$('records');const q=normalizeSearch($('search')?.value||'');const filtered=records.filter(r=>normalizeSearch([r.pokemon,r.nature,r.ingredients,r.judgement,r.meetDate,r.field,...(r.skills||[])].join(' ')).includes(q));if(!filtered.length){root.innerHTML='<div class="empty">'+(records.length?'検索条件に一致する記録がありません。':'まだ記録がありません。')+'</div>';return}root.innerHTML=filtered.map(r=>{const judgement=r.judgement||'保留';const cls=judgement==='採用'?'adopt':judgement==='ネロリに送った'?'sent':'hold';return `<article class="record"><div class="recordhead"><strong>${esc(r.pokemon||'名前未入力')}</strong><span class="tag ${cls}">${esc(judgement)}</span></div><p>せいかく：${esc(r.nature||'未入力')}　食材構成：${esc(r.ingredients||'未入力')}</p><p class="muted">出会った日：${esc(r.meetDate||'未入力')}<br>フィールド：${esc(r.field||'未入力')}</p><div>${(r.skills||[]).filter(Boolean).map((s,i)=>`<span class="pill">Lv${lvSlots[i]}：${esc(s)}</span>`).join('')}</div><div class="actions"><button class="secondary small" data-edit="${esc(r.id)}">編集</button><button class="danger small" data-del="${esc(r.id)}">削除</button></div></article>`}).join('');root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const r=records.find(x=>String(x.id)===b.dataset.edit);if(!r)return;editingId=r.id;fillForm(r);$('formStatus').textContent='編集中です。保存すると既存の記録を更新します。';setTab('add');$('editCard').scrollIntoView({behavior:'smooth'})});root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('この記録を削除しますか？')){records=records.filter(x=>String(x.id)!==b.dataset.del);persist()}})}
+function render(){const root=$('records');const q=normalizeSearch($('search')?.value||'');const filtered=records.filter(r=>normalizeSearch([r.pokemon,r.nature,r.ingredients,(r.judgement??r.decision??'保留'),r.meetDate,r.field,...(r.skills||[])].join(' ')).includes(q));if(!filtered.length){root.innerHTML='<div class="empty">'+(records.length?'検索条件に一致する記録がありません。':'まだ記録がありません。')+'</div>';return}root.innerHTML=filtered.map(r=>{const judgement=r.judgement||'保留';const cls=judgement==='採用'?'adopt':judgement==='ネロリに送った'?'sent':'hold';return `<article class="record"><div class="recordhead"><strong>${esc(r.pokemon||'名前未入力')}</strong><span class="tag ${cls}">${esc(judgement)}</span></div><p>せいかく：${esc(r.nature||'未入力')}　食材構成：${esc(r.ingredients||'未入力')}</p><p class="muted">出会った日：${esc(r.meetDate||'未入力')}<br>フィールド：${esc(r.field||'未入力')}</p><div>${(r.skills||[]).filter(Boolean).map((s,i)=>`<span class="pill">Lv${lvSlots[i]}：${esc(s)}</span>`).join('')}</div><div class="actions"><button class="secondary small" data-edit="${esc(r.id)}">編集</button><button class="danger small" data-del="${esc(r.id)}">削除</button></div></article>`}).join('');root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const r=records.find(x=>String(x.id)===b.dataset.edit);if(!r)return;editingId=r.id;fillForm(r);$('formStatus').textContent='編集中です。保存すると既存の記録を更新します。';setTab('add');$('editCard').scrollIntoView({behavior:'smooth'})});root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('この記録を削除しますか？')){records=records.filter(x=>String(x.id)!==b.dataset.del);persist()}})}
 $('search').addEventListener('input',render);$('deleteAll').onclick=()=>{if(confirm('すべての記録を削除します。この操作は取り消せません。')){records=[];persist()}};
 function download(name,content,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('jsonBtn').onclick=()=>download('pokesleep-records.json',JSON.stringify(records,null,2),'application/json');
@@ -68,7 +64,14 @@ $('importFile').addEventListener('change',async e=>{
   if(!incoming) throw new Error('バックアップ形式が違います。JSON配列、または records 配列を含むJSONに対応しています。');
   const valid=incoming.every(r=>r&&typeof r==='object'&&!Array.isArray(r)&&typeof r.pokemon==='string'&&Array.isArray(r.skills));
   if(!valid) throw new Error('記録データの形式が正しくありません。既存データは変更していません。');
-  const cleaned=incoming.map((r,i)=>({...r,id:r.id??('import-'+Date.now()+'-'+i),skills:r.skills.map(x=>typeof x==='string'?x:'')}));
+  const validDecisions=['保留','採用','ネロリに送った'];
+  const cleaned=incoming.map((r,i)=>{
+   // 旧バックアップは判定を decision、新しいアプリ内データは judgement に保存。
+   // 両方ある場合は現行形式の judgement を優先し、値が不正な場合のみ保留にする。
+   const rawDecision=(typeof r.judgement==='string'&&r.judgement.trim())?r.judgement:r.decision;
+   const judgement=validDecisions.includes(rawDecision)?rawDecision:'保留';
+   return {...r,id:r.id??('import-'+Date.now()+'-'+i),judgement,skills:r.skills.map(x=>typeof x==='string'?x:'')};
+  });
   const mode=prompt(`バックアップから${cleaned.length}件読み込みます。\n「追加」または「置換」と入力してください。\n追加：現在の記録を残して取り込む\n置換：現在の記録をバックアップ内容に置き換える`,'追加');
   if(mode===null)return;
   if(mode!=='追加'&&mode!=='置換')throw new Error('「追加」または「置換」と入力してください。取り込みは行っていません。');
@@ -79,6 +82,6 @@ $('importFile').addEventListener('change',async e=>{
   records=next;localStorage.setItem(KEY,JSON.stringify(records));render();$('importStatus').textContent=`取り込み完了：${cleaned.length}件（現在の記録：${records.length}件）`;
  }catch(err){$('importStatus').textContent='取り込み失敗：'+err.message}
 });
-$('csvBtn').onclick=()=>{const cols=['ポケモン名','せいかく','食材構成','個体判定','出会った日','出会ったフィールド',...lvSlots.map(x=>'Lv'+x+'サブスキル')];const rows=records.map(r=>[r.pokemon,r.nature,r.ingredients,r.judgement,r.meetDate,r.field,...lvSlots.map((_,i)=>r.skills?.[i]||'')]);const csv=[cols,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('pokesleep-records.csv','\ufeff'+csv,'text/csv;charset=utf-8')};
+$('csvBtn').onclick=()=>{const cols=['ポケモン名','せいかく','食材構成','個体判定','出会った日','出会ったフィールド',...lvSlots.map(x=>'Lv'+x+'サブスキル')];const rows=records.map(r=>[r.pokemon,r.nature,r.ingredients,(r.judgement??r.decision??'保留'),r.meetDate,r.field,...lvSlots.map((_,i)=>r.skills?.[i]||'')]);const csv=[cols,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('pokesleep-records.csv','\ufeff'+csv,'text/csv;charset=utf-8')};
 render();
 </script></body></html>
