@@ -31,8 +31,8 @@ const skillList=['げんき回復ボーナス','スキルレベルアップM','�
 const lvSlots=[10,25,50,70,80];
 // Pokémon Sleep subskill rarity groups. Keep the requested special placement at each group's edge.
 const gold=['きのみの数S','おてつだいボーナス','げんき回復ボーナス','睡眠EXPボーナス','リサーチEXPボーナス','ゆめのかけらボーナス','スキルレベルアップM'];
-const blue=['スキルレベルアップS','おてつだいスピードM','食材確率アップM','スキル確率アップM','最大所持数アップL'];
-const white=['おてつだいスピードS','食材確率アップS','スキル確率アップS','最大所持数アップM','最大所持数アップS'];
+const blue=['スキルレベルアップS','おてつだいスピードM','食材確率アップM','スキル確率アップM','最大所持数アップL','最大所持数アップM'];
+const white=['おてつだいスピードS','食材確率アップS','スキル確率アップS','最大所持数アップS'];
 const skillGroups=[gold,blue,white];
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
